@@ -101,23 +101,25 @@ sequenceDiagram
 
 A longer, plain-language walkthrough is in **[HOW_IT_WORKS.md](HOW_IT_WORKS.md)**.
 
-## Prior art and why this exists
+## How it compares
 
-Durable execution is a well-established idea, and production tools already do it:
-[Temporal](https://temporal.io), [DBOS Transact](https://github.com/DBOS-project/dbos-transact-py)
-(whose `@workflow` / `@step` style this API follows), [Restate](https://restate.dev),
-AWS Step Functions and Azure Durable Functions, plus smaller Python libraries such as
-[python-durable](https://pypi.org/project/python-durable/) and Edda.
+Checkpoint uses the same execution model as [Temporal](https://temporal.io) and
+[DBOS](https://github.com/DBOS-project/dbos-transact-py) (whose `@workflow` / `@step` style its API follows):
+replay from a step log, with leases for ownership. Where it differs:
 
-**Checkpoint isn't trying to replace them.** It's a from-scratch implementation of the same core ideas, built to
-understand them properly and to show how they work. For production, use one of the tools above. What it focuses on:
+| | Temporal | DBOS | Checkpoint |
+|---|---|---|---|
+| Infrastructure | Separate server cluster | Postgres | **One SQLite file, embedded in your process** |
+| Runtime dependencies | SDK + server | Postgres driver + framework | **None (standard library only)** |
+| Built for | Large-scale production | Production on Postgres | Single-node services, and a codebase you can read end to end |
 
-- **Readability.** The whole engine is under 1,000 commented lines, and
-  [HOW_IT_WORKS.md](HOW_IT_WORKS.md) walks through every mechanism.
-- **Proof under real failure.** CI kills a worker process with `SIGKILL` mid-workflow and checks exactly
-  which steps ran again, rather than simulating the crash in-process.
-- **Fencing.** Every write re-checks lease ownership, so a worker that froze and was replaced can't corrupt
-  the new owner's progress. That failure mode is easy to miss in a small implementation.
+What Checkpoint focuses on:
+
+- **Readable engine.** Under 1,000 commented lines, with every mechanism explained in [HOW_IT_WORKS.md](HOW_IT_WORKS.md).
+- **Real failure in CI.** A worker *process* is killed with `SIGKILL` mid-workflow, and the test checks exactly
+  which steps ran again.
+- **Fencing.** Every write re-checks lease ownership, so a worker that froze and was replaced can't overwrite
+  the new owner's progress.
 
 ## Guarantees
 
