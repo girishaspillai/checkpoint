@@ -1,0 +1,31 @@
+[project]
+name = "checkpoint-workflows"
+version = "1.0.0"
+description = "Durable workflows for Python: steps that run once, survive crashes and resume where they stopped. Backed by one SQLite file."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+checkpoint = "checkpoint.cli:main"
+
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["checkpoint"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "BLE", "C4"]
